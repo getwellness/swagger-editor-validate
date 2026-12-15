@@ -4,9 +4,15 @@ on:
   push:
     branches: [ master ]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || format('{0}-{1}', github.run_id, github.run_attempt) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test_github_action:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     name: Swagger Editor Validate - Repo integrity
 
@@ -21,6 +27,7 @@ jobs:
 
 
   test_swagger_editor_validate_service:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     name: Swagger Editor Validate Service
 
@@ -32,10 +39,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
-        with:
-          auto_update: true
-          minimum_release_age: 3d
       - name: Wait for Swagger Editor
         run: >-
           curl -fsS --retry 5 --retry-connrefused --retry-all-errors
@@ -47,6 +50,7 @@ jobs:
           definition-file: examples/openapi-2-0.yaml
 
   test_swagger_editor_validate_remote:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     name: Swagger Editor Validate Remote
 
@@ -58,10 +62,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
-        with:
-          auto_update: true
-          minimum_release_age: 3d
       - name: Wait for Swagger Editor
         run: >-
           curl -fsS --retry 5 --retry-connrefused --retry-all-errors
@@ -73,6 +73,7 @@ jobs:
           definition-file: examples/openapi-2-0.yaml
 
   test_swagger_editor_error:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     name: Swagger Editor Validate
 
@@ -107,6 +108,7 @@ jobs:
           grep -Fq 'additionalProperty: contact1' <<< "$output"
 
   test_swagger_editor_ignore_error:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     name: Swagger Editor Ignore Errors
 
@@ -118,10 +120,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
-        with:
-          auto_update: true
-          minimum_release_age: 3d
       - name: Wait for Swagger Editor
         run: >-
           curl -fsS --retry 5 --retry-connrefused --retry-all-errors
