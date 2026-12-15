@@ -1,8 +1,6 @@
 name: Swagger Editor Validate CI
 
 on:
-  push:
-    branches: [ master ]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
